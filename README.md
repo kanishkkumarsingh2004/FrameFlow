@@ -34,9 +34,42 @@ The model learns to predict frame(t+1) given frame(t) by minimizing pixel-wise d
 
 This autoregressive process allows generating arbitrary-length videos from a single seed frame.
 
-### Architecture Details
+### Mathematical Approach
 
+The frame prediction can be expressed as a mathematical function:
+
+**Frame Prediction Function:**
 ```
+F(a) = b
+```
+
+Where:
+- `a` = Input frame at time `t` (512×512×3 RGB image)
+- `b` = Generated frame at time `t+1` (512×512×3 RGB image)
+- `F` = Neural network function (Encoder → LSTM → Decoder)
+
+**Full Form:**
+```
+b = f(a) = D(LSTM(E(a)))
+```
+
+Where:
+- `E(a)` = Encoder function extracting spatial features from frame `a`
+- `LSTM(...)` = Temporal modeling layer capturing motion dynamics
+- `D(...)` = Decoder function reconstructing the predicted frame
+
+**Auto-regressive Generation:**
+```
+a₁ → b₁ → a₂ → b₂ → a₃ → ... → aₙ → bₙ
+```
+
+Where each predicted frame `bᵢ` becomes the input `aᵢ₊₁` for the next prediction.
+
+**Loss Function (Training):**
+```
+L = MSE(b, ŷ) = (1/N) Σᵢ (bᵢ - ŷᵢ)²
+```
+Where `ŷ` is the ground truth frame at time `t+1`.
 Input Frame (512x512x3)
     │
     ▼

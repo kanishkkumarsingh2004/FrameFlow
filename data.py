@@ -39,7 +39,7 @@ GEN_SECONDS = 30
 # =============================
 
 BATCH_SIZE = 8
-EPOCHS = 2
+EPOCHS = 20
 LEARNING_RATE = 2e-4
 NUM_WORKERS = 4
 
@@ -48,7 +48,7 @@ NUM_WORKERS = 4
 # MODEL PARAMETERS
 # =============================
 
-ENCODER_CHANNELS = [64,128,256]
+ENCODER_CHANNELS = [64, 128, 256]
 
 LSTM_INPUT = 256 * 16 * 16
 LSTM_HIDDEN = 256 * 16 * 16
@@ -59,16 +59,16 @@ LSTM_LAYERS = 1
 # OUTPUT
 # =============================
 
-MODEL_PATH = os.path.join(MODEL_FOLDER,"model/model1.pth")
-GENERATED_VIDEO = os.path.join(BASE_DIR,"generated.mp4")
+MODEL_PATH = os.path.join(MODEL_FOLDER, "model1.pth")
+GENERATED_VIDEO = os.path.join(BASE_DIR, "generated.mp4")
 
 
 # =========================================================
 # DATASET (Loads ALL videos from VIDEO_FOLDER)
 # =========================================================
 
-class VideoFrameDataset(Dataset):
 
+class VideoFrameDataset(Dataset):
     def __init__(self, video_folder, img_size):
 
         self.img_size = img_size
@@ -79,7 +79,6 @@ class VideoFrameDataset(Dataset):
         print("Videos found:", videos)
 
         for video in videos:
-
             path = os.path.join(video_folder, video)
 
             cap = cv2.VideoCapture(path)
@@ -87,14 +86,13 @@ class VideoFrameDataset(Dataset):
             frames = []
 
             while True:
-
                 ret, frame = cap.read()
 
                 if not ret:
                     break
 
-                frame = cv2.resize(frame,(img_size,img_size))
-                frame = cv2.cvtColor(frame,cv2.COLOR_BGR2RGB)
+                frame = cv2.resize(frame, (img_size, img_size))
+                frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
                 frame = frame / 255.0
 
                 frames.append(frame)
@@ -104,24 +102,19 @@ class VideoFrameDataset(Dataset):
             print(f"{video} frames:", len(frames))
 
             # create frame pairs
-            for i in range(len(frames)-1):
+            for i in range(len(frames) - 1):
+                self.frame_pairs.append((frames[i], frames[i + 1]))
 
-                self.frame_pairs.append(
-                    (frames[i],frames[i+1])
-                )
-
-        print("Total training pairs:",len(self.frame_pairs))
-
+        print("Total training pairs:", len(self.frame_pairs))
 
     def __len__(self):
         return len(self.frame_pairs)
 
+    def __getitem__(self, idx):
 
-    def __getitem__(self,idx):
+        f1, f2 = self.frame_pairs[idx]
 
-        f1,f2 = self.frame_pairs[idx]
+        f1 = torch.tensor(f1).permute(2, 0, 1).float()
+        f2 = torch.tensor(f2).permute(2, 0, 1).float()
 
-        f1 = torch.tensor(f1).permute(2,0,1).float()
-        f2 = torch.tensor(f2).permute(2,0,1).float()
-
-        return f1,f2
+        return f1, f2
